@@ -1,0 +1,318 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id            String    @id
+  name          String
+  email         String    @unique
+  emailVerified Boolean   @default(false)
+  image         String?
+  aiProvider    String    @default("none")
+  aiModel       String    @default("gpt-4o-mini")
+  aiApiKey      String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  projects      Project[]
+  customBlocks  CustomBlock[]
+  courses       Course[]
+  courseProgress CourseProgress[]
+}
+
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model Project {
+  id        String     @id @default(cuid())
+  name      String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sitePages SitePage[]
+
+  @@index([userId])
+}
+
+model SitePage {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String
+  content   String
+  isHome    Boolean  @default(false)
+  fontFamily String  @default("system")
+  colorScheme String @default("blue")
+  canvasHeight Int @default(1600)
+  canvasInitialized Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  sections  PageSection[]
+  canvasElements CanvasElement[]
+
+  @@unique([projectId, slug])
+  @@index([projectId])
+}
+
+model CanvasElement {
+  id              String   @id @default(cuid())
+  type            String
+  content         String   @default("")
+  assetUrl        String   @default("")
+  href            String   @default("")
+  x               Float    @default(80)
+  y               Float    @default(80)
+  width           Float    @default(420)
+  height          Float    @default(180)
+  rotation        Float    @default(0)
+  zIndex          Int      @default(0)
+  fontSize        Int      @default(24)
+  color           String   @default("#202c3b")
+  backgroundColor String   @default("transparent")
+  fontFamily      String   @default("inherit")
+  textAlign       String   @default("left")
+  borderRadius    Int      @default(0)
+  alt             String   @default("")
+  customHtml      String   @default("")
+  customCss       String   @default("")
+  customJs        String   @default("")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  pageId          String
+  page            SitePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, zIndex])
+}
+
+model PageSection {
+  id         String   @id @default(cuid())
+  kind       String
+  title      String
+  body       String
+  mediaUrl   String   @default("")
+  buttonText String   @default("")
+  buttonHref String   @default("")
+  theme      String   @default("light")
+  customHtml String   @default("")
+  customCss  String   @default("")
+  customJs   String   @default("")
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  pageId     String
+  page       SitePage @relation(fields: [pageId], references: [id], onDelete: Cascade)
+
+  @@index([pageId, sortOrder])
+}
+
+model CustomBlock {
+  id        String   @id @default(cuid())
+  name      String
+  html      String
+  css       String
+  js        String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, name])
+  @@index([userId, updatedAt])
+}
+
+model Course {
+  id                 String           @id @default(cuid())
+  title              String
+  topic              String
+  description        String           @default("")
+  learnerLevel       String
+  priorKnowledge     String           @default("")
+  learningOutcomes  String           @default("[]")
+  studyTimeMinutes  Int
+  targetLessonCount Int
+  urgency            String           @default("balanced")
+  activityConfig     String           @default("{}")
+  researchEnabled    Boolean          @default(true)
+  cramGuide          String           @default("")
+  generationStatus   String           @default("draft")
+  generationStage    String           @default("")
+  generationProgress Int              @default(0)
+  generationError    String           @default("")
+  generationNotice  String           @default("")
+  researchStatus     String           @default("pending")
+  researchStage      String           @default("")
+  researchProgress   Int              @default(0)
+  researchError      String           @default("")
+  researchSourceCount Int             @default(0)
+  writingProgress    Int              @default(0)
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  userId             String
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  modules            CourseModule[]
+  progress           CourseProgress[]
+  researchSources    CourseResearchSource[]
+
+  @@index([userId, updatedAt])
+}
+
+model CourseModule {
+  id          String         @id @default(cuid())
+  title       String
+  description String         @default("")
+  sortOrder   Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  courseId    String
+  course      Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     CourseLesson[]
+
+  @@index([courseId, sortOrder])
+}
+
+model CourseLesson {
+  id              String            @id @default(cuid())
+  title           String
+  slug            String
+  summary         String            @default("")
+  objectives      String            @default("[]")
+  introduction    String            @default("")
+  sections        String            @default("[]")
+  workedExamples  String            @default("[]")
+  practice        String            @default("[]")
+  keyTakeaways    String            @default("[]")
+  researchQueries String            @default("[]")
+  designGuide     String            @default("{}")
+  generationStatus String           @default("pending")
+  generationError String            @default("")
+  lessonWordCount Int               @default(0)
+  estimatedMinutes Int              @default(15)
+  sortOrder       Int               @default(0)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  moduleId        String
+  module          CourseModule      @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  activities      CourseActivity[]
+  sources         CourseSource[]
+  researchSources CourseResearchSource[]
+  progress        CourseProgress[]
+
+  @@unique([moduleId, slug])
+  @@index([moduleId, sortOrder])
+}
+
+model CourseActivity {
+  id        String      @id @default(cuid())
+  type      String
+  title     String
+  content   String
+  sortOrder Int         @default(0)
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  lessonId  String
+  lesson    CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId, sortOrder])
+}
+
+model CourseSource {
+  id        String      @id @default(cuid())
+  title     String
+  url       String
+  note      String      @default("")
+  sourceType String    @default("reference")
+  domain    String      @default("")
+  reliabilityNote String @default("")
+  createdAt DateTime    @default(now())
+  lessonId  String
+  lesson    CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+}
+
+model CourseResearchSource {
+  id              String       @id @default(cuid())
+  title           String
+  url             String
+  domain          String       @default("")
+  excerpt         String       @default("")
+  sourceType      String       @default("reference")
+  reliabilityNote String       @default("")
+  researchQuery   String       @default("")
+  lessonSlug      String       @default("")
+  createdAt       DateTime     @default(now())
+  courseId        String
+  course          Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId        String?
+  lesson          CourseLesson? @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, url, lessonSlug])
+  @@index([courseId, lessonSlug])
+}
+
+model CourseProgress {
+  id               String      @id @default(cuid())
+  completed        Boolean     @default(false)
+  quizScore        Int?
+  lastAccessedAt   DateTime    @default(now())
+  reviewDueAt      DateTime?
+  userId           String
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId         String
+  course           Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonId         String
+  lesson           CourseLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, lessonId])
+  @@index([courseId, userId])
+  @@index([userId, reviewDueAt])
+}

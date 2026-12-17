@@ -1,0 +1,37 @@
+{
+  "name": "mywebhoster",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "postinstall": "prisma generate",
+    "start": "node scripts/start-local.mjs",
+    "dev": "tsx watch server.ts",
+    "lint": "eslint server.ts src/lib/auth.ts src/lib/course-design.ts src/lib/course-research.ts src/lib/email.ts src/lib/prisma.ts tests/course-design.test.ts tests/course-research.test.ts public/js/app.js scripts/start-local.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:course": "tsx --test tests/course-design.test.ts tests/course-research.test.ts",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy"
+  },
+  "dependencies": {
+    "@microsoft/copilot-sdk": "^2.0.1",
+    "@prisma/adapter-better-sqlite3": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "better-auth": "1.7.22",
+    "better-sqlite3": "12.6.0",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "nodemailer": "^10.5.0",
+    "tsx": "^4.20.6"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
+    "eslint": "^9.39.1",
+    "globals": "^16.4.0",
+    "prisma": "7.10.1",
+    "typescript": "^5",
+    "typescript-eslint": "^8.46.0"
+  }
+}

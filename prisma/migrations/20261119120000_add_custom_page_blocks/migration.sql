@@ -1,0 +1,2 @@
+ALTER TABLE "PageSection" ADD COLUMN "customHtml" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "PageSection" ADD COLUMN "customCss" TEXT NOT NULL DEFAULT '';

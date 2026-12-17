@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "skipLibCheck": true,
+    "strict": true,
+    "noEmit": true,
+    "esModuleInterop": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "incremental": true,
+    "types": ["node"]
+  },
+  "include": [
+    "server.ts",
+    "prisma.config.ts",
+    "src/lib/auth.ts",
+    "src/lib/email.ts",
+    "src/lib/prisma.ts",
+    "src/generated/prisma/**/*.ts"
+  ],
+  "exclude": ["node_modules", ".next", "src/app", "src/components"]
+}
