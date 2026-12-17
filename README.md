@@ -4,10 +4,10 @@ MyWebHoster uses Node.js and Express for its server-rendered HTML routes, plain 
 
 ## Requirements
 
-- Node.js 22.12 or newer
+- Node.js 22.12.x or later in the 22.x line, or 24.0 or newer
 - npm
 
-The SQLite adapter includes a native `better-sqlite3` module. On Linux ARM systems or other platforms without a matching prebuilt binary, install the platform's C/C++ build tools and Python before installing npm dependencies.
+For Raspberry Pi, use a 64-bit Raspberry Pi OS installation and 64-bit Node.js (`aarch64` OS and `arm64` Node.js). The Prisma engine and optional Copilot SDK runtime do not support 32-bit Raspberry Pi OS. The SQLite adapter includes a native `better-sqlite3` module; on Linux ARM, install the C/C++ build tools and Python so npm can build it if no matching prebuilt binary is available.
 
 ## Configure and run locally
 
@@ -33,6 +33,28 @@ The SQLite adapter includes a native `better-sqlite3` module. On Linux ARM syste
 Run `npm start` from the `CourseHost` folder—not from the neighboring `MyEnginneringNotebook` folder. If PowerShell says it cannot find `package.json`, check that the prompt path ends in `\CourseHost`.
 
 On first run, `npm start` creates a private `.env.local` containing a random auth secret if one is not already configured, generates the Prisma client, applies the committed SQLite migrations, and starts the Express server. Open [http://localhost:3000](http://localhost:3000). The server is bound to this computer only. For automatic restart during development, use `npm run dev`. Press `Ctrl+C` to stop the server.
+
+### Raspberry Pi (64-bit Linux)
+
+Check that the Pi is running a 64-bit OS and Node.js before installing:
+
+```sh
+uname -m
+getconf LONG_BIT
+node --version
+node -p "process.arch"
+```
+
+The expected results are `aarch64`, `64`, Node.js `v22.12.0` or newer in 22.x (or 24+), and `arm64`. Install build prerequisites, then install dependencies on the Pi from the `CourseHost` directory:
+
+```sh
+sudo apt update
+sudo apt install -y build-essential python3
+npm ci
+npm start
+```
+
+Do not copy `node_modules` from Windows or another CPU architecture; native modules such as SQLite must be installed or built on the Pi. If an install fails after changing Node.js versions or copying project files, remove only the project's `node_modules` directory and rerun `npm ci`. If Prisma reports an unsupported platform, confirm the OS and Node.js checks above; 32-bit Raspberry Pi OS is not supported.
 
 The login pages load without external credentials, but email signup and Google sign-in need their own setup: add SMTP settings and Google OAuth client credentials to `.env`, then restart the server. The server prints a warning for each missing configuration. Do not send passwords, SMTP credentials, or OAuth client secrets in chat.
 

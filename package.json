@@ -2,6 +2,9 @@
   "name": "mywebhoster",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
   "scripts": {
     "postinstall": "prisma generate",
     "start": "node scripts/start-local.mjs",
